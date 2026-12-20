@@ -13,7 +13,7 @@
     "format": "bun fmt --no-script",
     "format:check": "bun fmt --no-script --check",
     "test": "bun test",
-    "test:coverage": "bun test --coverage",
+    "test:coverage": "node --test --experimental-test-coverage",
     "test:node": "node --test",
     "prepublishOnly": "tsc -p tsconfig.json"
   },
