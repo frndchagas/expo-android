@@ -43,24 +43,27 @@ export type FindCriteria = {
 
 const ENTITY_MAP: Record<string, string> = {
   quot: '"',
-  amp: '&',
-  lt: '<',
-  gt: '>',
+  amp: "&",
+  lt: "<",
+  gt: ">",
   apos: "'",
 };
 
 function decodeXml(value: string) {
-  return value.replace(/&(#x[0-9a-fA-F]+|#\d+|quot|amp|lt|gt|apos);/g, (_, entity) => {
-    if (entity.startsWith('#x')) {
-      const code = Number.parseInt(entity.slice(2), 16);
-      return Number.isFinite(code) ? String.fromCharCode(code) : '';
-    }
-    if (entity.startsWith('#')) {
-      const code = Number.parseInt(entity.slice(1), 10);
-      return Number.isFinite(code) ? String.fromCharCode(code) : '';
-    }
-    return ENTITY_MAP[entity] ?? '';
-  });
+  return value.replace(
+    /&(#x[0-9a-fA-F]+|#\d+|quot|amp|lt|gt|apos);/g,
+    (_, entity) => {
+      if (entity.startsWith("#x")) {
+        const code = Number.parseInt(entity.slice(2), 16);
+        return Number.isFinite(code) ? String.fromCharCode(code) : "";
+      }
+      if (entity.startsWith("#")) {
+        const code = Number.parseInt(entity.slice(1), 10);
+        return Number.isFinite(code) ? String.fromCharCode(code) : "";
+      }
+      return ENTITY_MAP[entity] ?? "";
+    },
+  );
 }
 
 function parseAttributes(tag: string) {
@@ -78,13 +81,15 @@ function parseBounds(value: string | undefined): Bounds | null {
   if (!value) return null;
   const match = value.match(/\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]/);
   if (!match) return null;
-  const [x1, y1, x2, y2] = match.slice(1).map((num) => Number.parseInt(num, 10));
+  const [x1, y1, x2, y2] = match
+    .slice(1)
+    .map((num) => Number.parseInt(num, 10));
   if ([x1, y1, x2, y2].some((num) => Number.isNaN(num))) return null;
   return { x1, y1, x2, y2 };
 }
 
 function toBoolean(value: string | undefined) {
-  return value === 'true';
+  return value === "true";
 }
 
 function defaultBounds(): Bounds {
@@ -108,15 +113,15 @@ export function parseUIElements(xml: string): UIElement[] {
     const attrs = parseAttributes(tag);
     const bounds = parseBounds(attrs.bounds) ?? defaultBounds();
     const center = centerFromBounds(bounds);
-    const parsedIndex = Number.parseInt(attrs.index ?? '', 10);
+    const parsedIndex = Number.parseInt(attrs.index ?? "", 10);
     const index = Number.isFinite(parsedIndex) ? parsedIndex : fallbackIndex;
 
     elements.push({
       index,
-      text: attrs.text ?? '',
-      class: attrs.class ?? '',
-      resourceId: attrs['resource-id'] ?? '',
-      contentDesc: attrs['content-desc'] ?? '',
+      text: attrs.text ?? "",
+      class: attrs.class ?? "",
+      resourceId: attrs["resource-id"] ?? "",
+      contentDesc: attrs["content-desc"] ?? "",
       bounds,
       center,
       checkable: toBoolean(attrs.checkable),
@@ -150,30 +155,30 @@ function elementLabel(element: UIElement) {
 
 export function generateSummary(elements: UIElement[]) {
   if (elements.length === 0) {
-    return 'No UI elements found.';
+    return "No UI elements found.";
   }
 
   const interactive = elements.filter(isInteractive);
   const summaryItems = interactive.slice(0, 8).map((element, index) => {
     const flags = [
-      element.clickable ? 'clickable' : null,
-      element.checkable ? 'checkable' : null,
-      element.scrollable ? 'scrollable' : null,
+      element.clickable ? "clickable" : null,
+      element.checkable ? "checkable" : null,
+      element.scrollable ? "scrollable" : null,
     ].filter(Boolean);
-    const suffix = flags.length > 0 ? ` (${flags.join(', ')})` : '';
+    const suffix = flags.length > 0 ? ` (${flags.join(", ")})` : "";
     return `${index + 1}. ${elementLabel(element)}${suffix}`;
   });
 
   const base = `Found ${elements.length} elements (${interactive.length} interactive).`;
   if (summaryItems.length === 0) return base;
 
-  return `${base} Interactive: ${summaryItems.join(' | ')}`;
+  return `${base} Interactive: ${summaryItems.join(" | ")}`;
 }
 
 function normalizeValue(value: string, criteria: FindCriteria) {
   let normalized = value;
   if (criteria.normalizeWhitespace) {
-    normalized = normalized.replace(/\s+/g, ' ').trim();
+    normalized = normalized.replace(/\s+/g, " ").trim();
   }
   if (criteria.caseInsensitive) {
     normalized = normalized.toLowerCase();
@@ -232,7 +237,10 @@ export function findElements(elements: UIElement[], criteria: FindCriteria) {
     ) {
       return false;
     }
-    if (contentDescCriteria !== undefined && contentDescValue !== contentDescCriteria) {
+    if (
+      contentDescCriteria !== undefined &&
+      contentDescValue !== contentDescCriteria
+    ) {
       return false;
     }
     if (
@@ -241,7 +249,10 @@ export function findElements(elements: UIElement[], criteria: FindCriteria) {
     ) {
       return false;
     }
-    if (resourceIdCriteria !== undefined && resourceIdValue !== resourceIdCriteria) {
+    if (
+      resourceIdCriteria !== undefined &&
+      resourceIdValue !== resourceIdCriteria
+    ) {
       return false;
     }
     if (

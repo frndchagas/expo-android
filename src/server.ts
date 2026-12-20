@@ -1,19 +1,21 @@
 #!/usr/bin/env node
-import { createRequire } from 'node:module';
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
-import express, { type Request, type Response } from 'express';
-import { MCP_HTTP_PORT, MCP_TRANSPORT } from './config.js';
-import { assertAdbAvailable, resolveAdbSerial } from './adb.js';
-import { registerAndroidTools } from './tools/android.js';
+import { createRequire } from "node:module";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import express, { type Request, type Response } from "express";
+import { MCP_HTTP_PORT, MCP_TRANSPORT } from "./config.js";
+import { assertAdbAvailable, resolveAdbSerial } from "./adb.js";
+import { registerAndroidTools } from "./tools/android.js";
 
 const require = createRequire(import.meta.url);
-const { version: MCP_VERSION } = require('../package.json') as { version: string };
+const { version: MCP_VERSION } = require("../package.json") as {
+  version: string;
+};
 
 function createMcpServer() {
   const server = new McpServer({
-    name: 'expo-android',
+    name: "expo-android",
     version: MCP_VERSION,
   });
 
@@ -30,7 +32,7 @@ async function warmUpAdb() {
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     console.error(
-      '[expo-android] adb is unavailable; starting anyway. Tools will report this error until adb is reachable (run doctor to diagnose).'
+      "[expo-android] adb is unavailable; starting anyway. Tools will report this error until adb is reachable (run doctor to diagnose).",
     );
     return;
   }
@@ -52,13 +54,13 @@ async function startHttp() {
   const app = express();
   app.use(express.json());
 
-  app.post('/mcp', async (req: Request, res: Response) => {
+  app.post("/mcp", async (req: Request, res: Response) => {
     const server = createMcpServer();
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
     });
-    res.on('close', () => {
+    res.on("close", () => {
       void server.close();
     });
     await server.connect(transport);
@@ -71,13 +73,13 @@ async function startHttp() {
   });
 }
 
-if (MCP_TRANSPORT === 'stdio') {
+if (MCP_TRANSPORT === "stdio") {
   await warmUpAdb();
   await startStdio();
-} else if (MCP_TRANSPORT === 'http') {
+} else if (MCP_TRANSPORT === "http") {
   await warmUpAdb();
   await startHttp();
-} else if (MCP_TRANSPORT === 'both') {
+} else if (MCP_TRANSPORT === "both") {
   await warmUpAdb();
   await Promise.all([startStdio(), startHttp()]);
 } else {
