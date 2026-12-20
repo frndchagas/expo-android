@@ -42,9 +42,9 @@ npx -y @fndchagas/expo-android
 Example:
 
 ```ts
-await client.callTool({ name: 'expo-android.doctor', arguments: {} });
+await client.callTool({ name: "expo-android.doctor", arguments: {} });
 await client.callTool({
-  name: 'expo-android.inspect',
+  name: "expo-android.inspect",
   arguments: { onlyInteractive: true, maxElements: 200 },
 });
 ```
@@ -81,15 +81,15 @@ Serial selection priority:
 
 ## Environment variables
 
-| Variable | Default | Description |
-| --- | --- | --- |
-| `ADB_PATH` | `adb` | Path to adb executable |
-| `ADB_SERIAL` | optional | Device serial to target (`auto` to clear and auto-detect) |
-| `ADB_TIMEOUT_MS` | `15000` | Timeout for adb commands |
-| `ADB_MAX_BUFFER_MB` | `10` | Max output buffer size |
-| `ADB_DEBUG` | `0` | Log adb diagnostics to stderr |
-| `MCP_TRANSPORT` | `stdio` | Transport: `stdio`, `http`, or `both` |
-| `PORT` | `7332` | HTTP port when using http/both |
+| Variable            | Default  | Description                                               |
+| ------------------- | -------- | --------------------------------------------------------- |
+| `ADB_PATH`          | `adb`    | Path to adb executable                                    |
+| `ADB_SERIAL`        | optional | Device serial to target (`auto` to clear and auto-detect) |
+| `ADB_TIMEOUT_MS`    | `15000`  | Timeout for adb commands                                  |
+| `ADB_MAX_BUFFER_MB` | `10`     | Max output buffer size                                    |
+| `ADB_DEBUG`         | `0`      | Log adb diagnostics to stderr                             |
+| `MCP_TRANSPORT`     | `stdio`  | Transport: `stdio`, `http`, or `both`                     |
+| `PORT`              | `7332`   | HTTP port when using http/both                            |
 
 ## Troubleshooting
 
@@ -110,19 +110,26 @@ You can also run `setDevice` at runtime:
 
 ```ts
 await client.callTool({
-  name: 'expo-android.setDevice',
-  arguments: { serial: 'emulator-5554' },
+  name: "expo-android.setDevice",
+  arguments: { serial: "emulator-5554" },
 });
 ```
 
 If you update PATH or SDK variables, restart the MCP process so it can pick up
 the new environment.
 
-## Tests
+## Development & Tests
+
+Development uses [Bun](https://bun.sh) 1.5.0 while the published package targets Node 18+:
 
 ```bash
-npm run build
-npm test
+bun install
+bun run lint
+bun run format:check
+bun run typecheck
+bun run build
+bun test
+bun run test:node
 ```
 
 ## Tools
@@ -155,6 +162,7 @@ These tools accept flexible search inputs: `findElement`, `tapElement`,
 `waitForElement`, `assertElement`.
 
 Common fields:
+
 - `text`, `textContains`
 - `contentDesc`, `contentDescContains`
 - `resourceId`, `resourceIdContains`
@@ -167,12 +175,17 @@ Common fields:
 
 ```ts
 const result = await client.callTool({
-  name: 'expo-android.inspect',
-  arguments: { onlyInteractive: true, includeScreenshot: false, maxElements: 200 },
+  name: "expo-android.inspect",
+  arguments: {
+    onlyInteractive: true,
+    includeScreenshot: false,
+    maxElements: 200,
+  },
 });
 ```
 
 Inspect options:
+
 - `includeScreenshot` (default: `false`)
 - `screenshotMode`: `base64` or `path`
 - `screenshotPath`: optional file path when using `path`
@@ -183,7 +196,7 @@ Inspect options:
 
 ```ts
 await client.callTool({
-  name: 'expo-android.doctor',
+  name: "expo-android.doctor",
   arguments: {},
 });
 ```
@@ -192,8 +205,8 @@ await client.callTool({
 
 ```ts
 await client.callTool({
-  name: 'expo-android.tapElement',
-  arguments: { text: 'Search', serial: 'emulator-5554' },
+  name: "expo-android.tapElement",
+  arguments: { text: "Search", serial: "emulator-5554" },
 });
 ```
 
@@ -201,8 +214,8 @@ await client.callTool({
 
 ```ts
 await client.callTool({
-  name: 'expo-android.tapElement',
-  arguments: { text: 'Private account' },
+  name: "expo-android.tapElement",
+  arguments: { text: "Private account" },
 });
 ```
 
@@ -210,12 +223,12 @@ await client.callTool({
 
 ```ts
 await client.callTool({
-  name: 'expo-android.waitForElement',
-  arguments: { text: 'Save', timeout: 10000, shouldBeClickable: true },
+  name: "expo-android.waitForElement",
+  arguments: { text: "Save", timeout: 10000, shouldBeClickable: true },
 });
 
 await client.callTool({
-  name: 'expo-android.assertElement',
-  arguments: { text: 'Private account', shouldBeChecked: true },
+  name: "expo-android.assertElement",
+  arguments: { text: "Private account", shouldBeChecked: true },
 });
 ```

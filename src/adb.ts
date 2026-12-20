@@ -1,5 +1,5 @@
-import { execFile, type ExecFileOptions } from 'node:child_process';
-import { promisify } from 'node:util';
+import { execFile, type ExecFileOptions } from "node:child_process";
+import { promisify } from "node:util";
 import {
   ADB_DEBUG,
   ADB_MAX_BUFFER,
@@ -8,12 +8,12 @@ import {
   ADB_PATH_SOURCE,
   ADB_SERIAL,
   ADB_TIMEOUT_MS,
-} from './config.js';
+} from "./config.js";
 
 const execFileAsync = promisify(execFile);
 
 type ExecOptions = ExecFileOptions & {
-  encoding?: BufferEncoding | 'buffer' | null;
+  encoding?: BufferEncoding | "buffer" | null;
   serial?: string | null;
 };
 
@@ -33,51 +33,51 @@ function logDebug(message: string) {
 }
 
 function toText(value: string | Buffer) {
-  return Buffer.isBuffer(value) ? value.toString('utf8') : value;
+  return Buffer.isBuffer(value) ? value.toString("utf8") : value;
 }
 
 function parseDevicesOutput(output: string): AdbDevice[] {
   const lines = output
-    .split('\n')
+    .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);
   return lines.slice(1).map((line) => {
     const [serial, state, ...rest] = line.split(/\s+/);
-    return { serial, state, details: rest.join(' ') };
+    return { serial, state, details: rest.join(" ") };
   });
 }
 
 type RequestedSerial = {
   serial: string | null;
-  source: 'override' | 'env' | null;
+  source: "override" | "env" | null;
 };
 
 type AdbSerialState = {
   serial: string | null;
-  source: 'override' | 'env' | 'auto' | 'fallback' | 'none';
+  source: "override" | "env" | "auto" | "fallback" | "none";
   requestedSerial: string | null;
-  requestedSerialSource: RequestedSerial['source'];
+  requestedSerialSource: RequestedSerial["source"];
   warning?: string;
   error?: string;
 };
 
 function getRequestedSerial(): RequestedSerial {
   if (serialOverride !== undefined) {
-    return { serial: serialOverride, source: 'override' };
+    return { serial: serialOverride, source: "override" };
   }
   if (ADB_SERIAL) {
-    return { serial: ADB_SERIAL, source: 'env' };
+    return { serial: ADB_SERIAL, source: "env" };
   }
   return { serial: null, source: null };
 }
 
 async function assertSerialAvailable(serial: string) {
   const devices = await adbListDevices();
-  const online = devices.filter((device) => device.state === 'device');
+  const online = devices.filter((device) => device.state === "device");
   if (online.some((device) => device.serial === serial)) return;
-  const available = online.map((device) => device.serial).join(', ') || 'none';
+  const available = online.map((device) => device.serial).join(", ") || "none";
   throw new Error(
-    `Device ${serial} not found. Available devices: ${available}.`
+    `Device ${serial} not found. Available devices: ${available}.`,
   );
 }
 
@@ -101,27 +101,30 @@ export async function adbExec(args: string[], options: ExecOptions = {}) {
   let serial: string | null | undefined;
   if (options.serial === null) {
     serial = undefined;
-  } else if (typeof options.serial === 'string' && options.serial.trim() !== '') {
+  } else if (
+    typeof options.serial === "string" &&
+    options.serial.trim() !== ""
+  ) {
     const explicitSerial = options.serial.trim();
     await assertSerialAvailable(explicitSerial);
     serial = explicitSerial;
   } else {
     serial = await resolveAdbSerial();
   }
-  const finalArgs = serial ? ['-s', serial, ...args] : args;
+  const finalArgs = serial ? ["-s", serial, ...args] : args;
   return adbExecRaw(finalArgs, options);
 }
 
 export async function adbShell(command: string, options: ExecOptions = {}) {
-  return adbExec(['shell', command], options);
+  return adbExec(["shell", command], options);
 }
 
 export async function adbExecOut(args: string[], options: ExecOptions = {}) {
-  return adbExec(['exec-out', ...args], { encoding: 'buffer', ...options });
+  return adbExec(["exec-out", ...args], { encoding: "buffer", ...options });
 }
 
 export async function adbListDevices() {
-  const { stdout } = await adbExecRaw(['devices', '-l'], { serial: null });
+  const { stdout } = await adbExecRaw(["devices", "-l"], { serial: null });
   return parseDevicesOutput(toText(stdout));
 }
 
@@ -133,12 +136,12 @@ async function computeAdbSerialState({
   const { serial: requestedSerial, source: requestedSerialSource } =
     getRequestedSerial();
   const devices = await adbListDevices();
-  const online = devices.filter((device) => device.state === 'device');
+  const online = devices.filter((device) => device.state === "device");
   const availableSerials = online.map((device) => device.serial);
 
   const baseState: AdbSerialState = {
     serial: null,
-    source: 'none',
+    source: "none",
     requestedSerial,
     requestedSerialSource,
   };
@@ -148,7 +151,7 @@ async function computeAdbSerialState({
       return {
         ...baseState,
         serial: requestedSerial,
-        source: requestedSerialSource ?? 'env',
+        source: requestedSerialSource ?? "env",
       };
     }
 
@@ -157,14 +160,14 @@ async function computeAdbSerialState({
       return {
         ...baseState,
         serial: fallbackSerial,
-        source: 'fallback',
+        source: "fallback",
         warning: `Requested device ${requestedSerial} not found. Falling back to ${fallbackSerial}.`,
       };
     }
 
     const available = availableSerials.length
-      ? availableSerials.join(', ')
-      : 'none';
+      ? availableSerials.join(", ")
+      : "none";
     const message =
       online.length === 0
         ? `Requested device ${requestedSerial} not found and no devices are connected.`
@@ -179,15 +182,15 @@ async function computeAdbSerialState({
     return {
       ...baseState,
       serial: online[0].serial,
-      source: 'auto',
+      source: "auto",
     };
   }
 
   const message =
     online.length === 0
-      ? 'No adb devices detected. Start an emulator or connect a device.'
+      ? "No adb devices detected. Start an emulator or connect a device."
       : `Multiple devices detected (${availableSerials.join(
-          ', '
+          ", ",
         )}). Set ADB_SERIAL or use setDevice.`;
   if (strict) {
     throw new Error(message);
@@ -218,41 +221,41 @@ export async function resolveAdbSerial({ strict = true } = {}) {
 }
 
 export async function getAdbVersion() {
-  const { stdout } = await adbExecRaw(['version'], { serial: null });
+  const { stdout } = await adbExecRaw(["version"], { serial: null });
   return toText(stdout).trim();
 }
 
-const ADB_SPAWN_ERROR_CODES = new Set(['ENOENT', 'EACCES', 'ENOTDIR']);
+const ADB_SPAWN_ERROR_CODES = new Set(["ENOENT", "EACCES", "ENOTDIR"]);
 
 function isAdbSpawnError(error: unknown) {
   return (
-    typeof error === 'object' &&
+    typeof error === "object" &&
     error !== null &&
-    'code' in error &&
+    "code" in error &&
     ADB_SPAWN_ERROR_CODES.has(String((error as { code?: unknown }).code))
   );
 }
 
 function formatAdbNotFoundMessage(error: unknown) {
   const errorCode =
-    typeof error === 'object' && error !== null && 'code' in error
+    typeof error === "object" && error !== null && "code" in error
       ? String((error as { code?: string }).code)
-      : 'UNKNOWN';
-  const candidates = ADB_PATH_CANDIDATES.join('\n  - ');
+      : "UNKNOWN";
+  const candidates = ADB_PATH_CANDIDATES.join("\n  - ");
   return [
     `ADB executable not found (source: ${ADB_PATH_SOURCE}, path: ${ADB_PATH}).`,
     `Error code: ${errorCode}`,
-    'Fix:',
-    '  - Set ADB_PATH to your adb binary, or',
-    '  - Add platform-tools to PATH, or',
-    '  - Set ANDROID_HOME / ANDROID_SDK_ROOT.',
-    'Candidates tried:',
+    "Fix:",
+    "  - Set ADB_PATH to your adb binary, or",
+    "  - Add platform-tools to PATH, or",
+    "  - Set ANDROID_HOME / ANDROID_SDK_ROOT.",
+    "Candidates tried:",
     `  - ${candidates}`,
-  ].join('\n');
+  ].join("\n");
 }
 
 export async function assertAdbAvailable() {
-  await adbExecRaw(['version'], { serial: null });
+  await adbExecRaw(["version"], { serial: null });
 }
 
 export async function getAdbSerialState({ strict = false } = {}) {
@@ -263,7 +266,7 @@ export async function getAdbSerialState({ strict = false } = {}) {
       getRequestedSerial();
     return {
       serial: null,
-      source: 'none',
+      source: "none",
       requestedSerial,
       requestedSerialSource,
       error: error instanceof Error ? error.message : String(error),
@@ -283,6 +286,6 @@ export function setAdbSerialOverride(serial?: string | null) {
     return;
   }
   const trimmed = serial.trim();
-  serialOverride = trimmed.toLowerCase() === 'auto' ? null : trimmed;
+  serialOverride = trimmed.toLowerCase() === "auto" ? null : trimmed;
   resolvedSerial = undefined;
 }

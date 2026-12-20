@@ -1,6 +1,12 @@
 ## Summary
+
 -
 
 ## Testing
-- npm run build
-- npm test
+
+- bun run lint
+- bun run format:check
+- bun run typecheck
+- bun run build
+- bun run test
+- bun run test:node
