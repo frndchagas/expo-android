@@ -30,16 +30,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
 
       - name: Install
-        run: npm ci
+        run: bun install --frozen-lockfile
 
       - name: Build
-        run: npm run build
+        run: bun run build
 
       - name: Stamp manifest version from release tag
         env:
@@ -49,7 +51,7 @@ jobs:
           node -e "const fs=require('fs');const m=JSON.parse(fs.readFileSync('manifest.json','utf8'));m.version=process.argv[1];fs.writeFileSync('manifest.json', JSON.stringify(m,null,2)+'\n');" "$version"
 
       - name: Prune to production dependencies
-        run: npm prune --omit=dev
+        run: rm -rf node_modules && bun install --frozen-lockfile --production
 
       - name: Pack bundle
         run: npx --yes @anthropic-ai/mcpb@2.1.2 pack . expo-android.mcpb

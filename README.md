@@ -118,11 +118,18 @@ await client.callTool({
 If you update PATH or SDK variables, restart the MCP process so it can pick up
 the new environment.
 
-## Tests
+## Development & Tests
+
+Development uses [Bun](https://bun.sh) 1.5.0 while the published package targets Node 18+:
 
 ```bash
-npm run build
-npm test
+bun install
+bun run lint
+bun run format:check
+bun run typecheck
+bun run build
+bun test
+bun run test:node
 ```
 
 ## Tools
